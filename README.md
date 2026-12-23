@@ -3,9 +3,9 @@
 ![PTZ D-Pad Card](preview.png)
 
 A round pan/tilt control pad for Home Assistant: up, right, down and left arranged in a circle, with an optional center button.
-Works with any **button / input_button / script / switch** entities (Tapo Control, Reolink, AiDot, …) or directly with **ONVIF** (`onvif.ptz`).
+Works with any **button / input_button / script / switch** entities, regardless of the camera integration, or directly with **ONVIF** (`onvif.ptz`).
 
-> **Heads-up:** This card was vibe coded. I needed a simple, good-looking PTZ control for my own cameras, couldn't find one, and figured others might want it too, so here it is for everyone. It works well for me, but it's a small hobby project, not a polished product. Issues and pull requests are welcome.
+> **Heads-up:** This card was vibe coded. It is a simple, good-looking PTZ control shared for everyone who needs one. It's a small hobby project, not a polished product. Issues and pull requests are welcome.
 
 ## Installation
 
@@ -32,10 +32,10 @@ camera: camera.my_camera
 The card looks for buttons or scripts named up/down/left/right (English or German) in the entity ID, translation key or friendly name. It searches in this order:
 
 1. entities on the **same device** as the camera
-2. entities sharing the camera's **base name** (`camera.my_camera` or `camera.my_camera_hd_stream` → `button.my_camera_*`), which also works when the camera entity comes from a different integration such as Frigate
+2. entities sharing the camera's **base name** (`camera.my_camera` or `camera.my_camera_hd_stream` → `button.my_camera_*`), which also works when the camera entity comes from a different integration than the buttons
 3. entities in the **same area**
 
-This matches the **Tapo Control** integration out of the box. A `calibrate` button is mapped to the center automatically. For ONVIF cameras without such buttons, `onvif.ptz` is used.
+No configuration is needed if the integration provides such entities. A `calibrate` button is mapped to the center automatically. For ONVIF cameras without such buttons, `onvif.ptz` is used.
 
 If nothing is detected, set `debug: true` and check the browser console (F12), or map the entities manually.
 

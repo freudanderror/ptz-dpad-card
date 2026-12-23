@@ -1,11 +1,11 @@
 /*
  * PTZ D-Pad Card for Home Assistant
  * Round pan/tilt control pad (up / right / down / left + optional center).
- * Works with button / script / input_button / switch entities (Tapo Control,
- * Reolink, AiDot, ...) or ONVIF (onvif.ptz). Auto-detects PTZ entities from
- * the camera's device.
+ * Works with button / script / input_button / switch entities of any camera
+ * integration or ONVIF (onvif.ptz). Auto-detects PTZ entities from the
+ * camera's device.
  */
-const CARD_VERSION = "1.0.2";
+const CARD_VERSION = "1.0.3";
 
 const DIRS = ["up", "right", "down", "left"];
 const ANGLE = { up: -90, right: 0, down: 90, left: 180 };
@@ -38,6 +38,9 @@ const ONVIF_MAP = {
 const fireEvent = (node, type, detail = {}) => {
   node.dispatchEvent(new CustomEvent(type, { detail, bubbles: true, composed: true }));
 };
+
+const escapeHtml = (value) =>
+  String(value).replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
 
 const pt = (r, deg) => {
   const a = (deg * Math.PI) / 180;
@@ -101,6 +104,8 @@ class PtzDpadCard extends HTMLElement {
   }
 
   disconnectedCallback() {
+    // also sends the stop command if the card disappears while a button is held
+    this._end();
     this._clearTimer();
   }
 
@@ -140,7 +145,7 @@ class PtzDpadCard extends HTMLElement {
     for (let i = 0; i < 3; i++) base = base.replace(CAM_SUFFIX, "");
 
     // Candidate pools, tried in this order:
-    // 1) same device  2) same area + same integration  3) entity_id starts with camera base name
+    // 1) same device  2) entity_id starts with camera base name  3) same area
     const pools = [];
     if (camEntry.device_id) pools.push(pressable.filter((e) => e.device_id === camEntry.device_id));
     if (base) pools.push(pressable.filter((e) => e.entity_id.split(".")[1].startsWith(base + "_")));
@@ -341,7 +346,7 @@ class PtzDpadCard extends HTMLElement {
         .center.disabled { pointer-events: none; cursor: default; }
       </style>
       <ha-card>
-        <div class="name">${name}</div>
+        <div class="name">${escapeHtml(name)}</div>
         <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
           <circle class="ring" cx="100" cy="100" r="96"></circle>
           ${ticks}
@@ -471,7 +476,7 @@ window.customCards = window.customCards || [];
 window.customCards.push({
   type: "ptz-dpad-card",
   name: "PTZ D-Pad Card",
-  description: "Round PTZ control pad (up/down/left/right) for Tapo, Reolink, ONVIF and more.",
+  description: "Round PTZ control pad (up/down/left/right) for button, script and ONVIF cameras.",
   preview: true,
   documentationURL: "https://github.com/freudanderror/ptz-dpad-card",
 });
